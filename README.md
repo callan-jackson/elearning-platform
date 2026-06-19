@@ -1,5 +1,7 @@
 # eLearning Platform
 
+[![CI](https://github.com/callan-jackson/elearning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/callan-jackson/elearning-platform/actions/workflows/ci.yml)
+
 A full-stack Django learning-management platform with role-based access, real-time chat, background notifications and a REST API. Students enrol on courses, teachers manage content and assignments, and admins oversee the system — with live per-course discussion over WebSockets.
 
 > Built for the University of London CM3035 *Advanced Web Development* module. Containerised with Docker and backed by a ~400-line automated test suite.
@@ -80,3 +82,7 @@ coverage report
 ## Configuration
 
 All secrets and environment-specific values are read from environment variables (see `.env.example`) — nothing sensitive is committed. Settings are split into `base`, local and `production` modules under `elearning_platform/settings/`.
+
+## License
+
+Released under the [MIT License](LICENSE).
