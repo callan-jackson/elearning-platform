@@ -62,6 +62,9 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
 
+      - name: Collect static files (builds manifest for WhiteNoise)
+        run: python manage.py collectstatic --noinput
+
       - name: Run tests with coverage
         run: |
           coverage run --source='.' manage.py test
