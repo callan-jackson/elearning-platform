@@ -6,7 +6,6 @@ from django.test import TestCase
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 from rest_framework import status
-from django.urls import reverse
 from courses.models import Course
 from django.utils import timezone
 from datetime import timedelta

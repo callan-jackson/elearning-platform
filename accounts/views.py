@@ -30,12 +30,10 @@ Views:
 """
 
 from django.contrib import messages
-from django.contrib.auth import login, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.core.paginator import Paginator
-from django.db.models import Q, Count
-from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Q
+from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import (
@@ -48,7 +46,6 @@ from .forms import (
     StatusUpdateForm, UserSearchForm
 )
 from .models import User, StatusUpdate, UserConnection
-from courses.models import Enrollment
 
 logger = logging.getLogger(__name__)
 

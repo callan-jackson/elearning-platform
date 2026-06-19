@@ -7,9 +7,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import ListView
-from django.db.models import Q, Count
+from django.db.models import Q
 
-from .models import ChatRoom, ChatMessage
+from .models import ChatRoom
 from courses.models import Course, Enrollment
 
 

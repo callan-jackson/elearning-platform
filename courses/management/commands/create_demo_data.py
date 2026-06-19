@@ -34,7 +34,7 @@ class Command(BaseCommand):
         if created:
             admin.set_password('admin123')
             admin.save()
-            self.stdout.write(self.style.SUCCESS(f'Created admin user: admin/admin123'))
+            self.stdout.write(self.style.SUCCESS('Created admin user: admin/admin123'))
         
         # Create teachers
         teachers = []
@@ -44,7 +44,7 @@ class Command(BaseCommand):
                 defaults={
                     'email': f'teacher{i}@example.com',
                     'role': 'teacher',
-                    'first_name': f'Teacher',
+                    'first_name': 'Teacher',
                     'last_name': f'{i}',
                     'bio': f'Experienced educator with expertise in subject {i}'
                 }
@@ -63,9 +63,9 @@ class Command(BaseCommand):
                 defaults={
                     'email': f'student{i}@example.com',
                     'role': 'student',
-                    'first_name': f'Student',
+                    'first_name': 'Student',
                     'last_name': f'{i}',
-                    'bio': f'Enthusiastic learner interested in various subjects'
+                    'bio': 'Enthusiastic learner interested in various subjects'
                 }
             )
             if created:

@@ -1,0 +1,10 @@
+[tool.ruff]
+line-length = 100
+exclude = ["**/migrations/*", ".venv", "staticfiles", "media"]
+
+[tool.ruff.lint.per-file-ignores]
+# Django settings use `from .base import *` by design
+"*/settings/*.py" = ["F403", "F405", "E402"]
+# Deployment scripts call django.setup() before importing models
+"create_superuser.py" = ["E402"]
+"application.py" = ["E402"]

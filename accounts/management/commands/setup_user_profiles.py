@@ -2,9 +2,7 @@
 Management command to setup user profiles with names and avatars
 """
 
-import os
 from django.core.management.base import BaseCommand
-from django.conf import settings
 from accounts.models import User
 
 
@@ -133,7 +131,7 @@ class Command(BaseCommand):
             admin_user.avatar = ''  # Remove avatar
             admin_user.save()
             self.stdout.write(
-                self.style.SUCCESS(f'Updated admin: removed name and avatar')
+                self.style.SUCCESS('Updated admin: removed name and avatar')
             )
         except User.DoesNotExist:
             self.stdout.write(self.style.WARNING('Admin user not found'))

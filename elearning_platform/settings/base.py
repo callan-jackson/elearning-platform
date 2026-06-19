@@ -4,7 +4,6 @@ Implements security best practices from lectures including HTTPS, CSRF protectio
 secure cookies, and proper authentication.
 """
 
-import os
 import sys
 from pathlib import Path
 from decouple import config

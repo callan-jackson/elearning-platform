@@ -24,7 +24,7 @@ def send_enrollment_notification(enrollment_id):
         enrollment = Enrollment.objects.select_related('student', 'course', 'course__teacher').get(id=enrollment_id)
         
         # Create notification for teacher
-        notification = Notification.objects.create(
+        Notification.objects.create(
             recipient=enrollment.course.teacher,
             notification_type='enrollment',
             title='New Student Enrolled',

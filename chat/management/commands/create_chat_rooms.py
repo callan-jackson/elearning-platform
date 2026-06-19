@@ -3,7 +3,7 @@ Management command to create chat rooms for existing courses
 """
 
 from django.core.management.base import BaseCommand
-from courses.models import Course, Enrollment
+from courses.models import Course
 from chat.models import ChatRoom
 from accounts.models import User
 

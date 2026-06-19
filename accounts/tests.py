@@ -6,7 +6,7 @@ Implements testing patterns from lectures
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth import get_user_model
-from .models import StatusUpdate, UserConnection
+from .models import StatusUpdate
 
 User = get_user_model()
 

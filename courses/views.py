@@ -14,7 +14,6 @@ functionality worked better with different approaches.
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.db import transaction
 from django.db.models import Avg, Count, Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
@@ -27,7 +26,6 @@ import logging
 from .models import Course, Enrollment, CourseMaterial, CourseFeedback, Assignment
 from .forms import CourseForm, CourseMaterialForm, CourseFeedbackForm, AssignmentForm
 from accounts.models import User
-from notifications.tasks import send_enrollment_notification, send_material_notification
 
 logger = logging.getLogger(__name__)
 
@@ -407,7 +405,7 @@ class CourseFeedbackCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateVi
         except IntegrityError:
             messages.error(self.request, 'Unable to submit feedback. You have already provided feedback for this course.')
             return redirect('courses:detail', slug=course.slug)
-        except Exception as e:
+        except Exception:
             messages.error(self.request, 'An error occurred while submitting your feedback. Please try again.')
             return redirect('courses:detail', slug=course.slug)
     
