@@ -1,0 +1,17 @@
+Dear Student,
+
+New course material has been uploaded:
+
+Course: {{ material.course.title }} ({{ material.course.code }})
+Material: {{ material.title }}
+Type: {{ material.get_material_type_display }}
+Upload Date: {{ material.uploaded_at|date:"F j, Y g:i A" }}
+
+{% if material.description %}
+Description: {{ material.description }}
+{% endif %}
+
+You can access this material through your course page.
+
+Best regards,
+eLearning Platform Team

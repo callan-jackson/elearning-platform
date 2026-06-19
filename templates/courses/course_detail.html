@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Course Header -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="card-title mb-0">{{ course.title }}</h1>
+                        <span class="badge bg-primary">{{ course.code }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <h6 class="text-muted mb-2">Instructor</h6>
+                            <p><strong>{{ course.teacher.get_full_name }}</strong></p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-muted mb-2">Rating</h6>
+                            {% if avg_rating %}
+                                <div class="d-flex align-items-center">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= avg_rating %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span class="ms-2">({{ avg_rating|floatformat:1 }})</span>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">No ratings yet</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-muted mb-2">Description</h6>
+                    <p>{{ course.description }}</p>
+                    
+                    <div class="row">
+                        <div class="col-md-3">
+                            <h6 class="text-muted mb-1">Credits</h6>
+                            <p>{{ course.credits }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-muted mb-1">Duration</h6>
+                            <p>{{ course.start_date|date:"M d" }} - {{ course.end_date|date:"M d, Y" }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-muted mb-1">Enrollment</h6>
+                            <p>{{ course.enrolled_count }} / {{ course.max_students }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-muted mb-1">Status</h6>
+                            {% if course.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                            {% if course.is_full %}
+                                <span class="badge bg-warning">Full</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Materials -->
+            {% if user.is_teacher or is_enrolled %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">Course Materials</h4>
+                        {% if user.is_teacher and course.teacher == user %}
+                            <a href="{% url 'courses:upload_material' course.slug %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-upload"></i> Upload Material
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if materials %}
+                        <div class="list-group list-group-flush">
+                            {% for material in materials %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ material.title }}</h6>
+                                            <p class="mb-1">{{ material.description|truncatewords:20 }}</p>
+                                            <small class="text-muted">
+                                                {{ material.get_material_type_display }} • 
+                                                Uploaded {{ material.uploaded_at|timesince }} ago
+                                            </small>
+                                        </div>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ material.file.url }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                                <i class="fas fa-download"></i> Download
+                                            </a>
+                                            {% if user.is_teacher and course.teacher == user %}
+                                                <a href="{% url 'courses:material_edit' material.pk %}" class="btn btn-outline-secondary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'courses:material_delete' material.pk %}" class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No materials uploaded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% endif %}
+            
+            <!-- Assignments -->
+            {% if user.is_teacher or is_enrolled %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">Assignments</h4>
+                        {% if user.is_teacher and course.teacher == user %}
+                            <a href="{% url 'courses:assignment_create' course.slug %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Create Assignment
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if assignments %}
+                        <div class="list-group list-group-flush">
+                            {% for assignment in assignments %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ assignment.title }}</h6>
+                                            <p class="mb-1">{{ assignment.description|truncatewords:15 }}</p>
+                                            <small class="text-muted">
+                                                Due: {{ assignment.due_date|date:"M d, Y g:i A" }} • 
+                                                Points: {{ assignment.points }}
+                                                {% if assignment.is_overdue %}
+                                                    <span class="text-danger">(Overdue)</span>
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                        {% if user.is_teacher and course.teacher == user %}
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'courses:assignment_edit' assignment.pk %}" class="btn btn-outline-secondary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'courses:assignment_delete' assignment.pk %}" class="btn btn-outline-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No assignments posted yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Student Feedback -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">Student Feedback</h4>
+                </div>
+                <div class="card-body">
+                    {% if feedback %}
+                        {% for fb in feedback %}
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong>{{ fb.student.get_full_name }}</strong>
+                                        <div>
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= fb.rating %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-warning"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <p class="card-text">{{ fb.comment }}</p>
+                                    <small class="text-muted">{{ fb.created_at|timesince }} ago</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No feedback yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Enrollment Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Enrollment</h5>
+                </div>
+                <div class="card-body">
+                    {% if user.is_student %}
+                        {% if is_blocked %}
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-ban"></i> <strong>Access Blocked:</strong> You have been blocked from this course by the instructor and cannot access course materials or participate.
+                            </div>
+                        {% elif is_enrolled %}
+                            <div class="alert alert-success" role="alert">
+                                <i class="fas fa-check-circle"></i> You are enrolled in this course!
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'courses:unenroll' course.slug %}" class="btn btn-outline-danger">
+                                    <i class="fas fa-sign-out-alt"></i> Unenroll
+                                </a>
+                                {% if has_feedback %}
+                                    <a href="{% url 'courses:feedback_edit' course.slug %}" class="btn btn-warning">
+                                        <i class="fas fa-edit"></i> Edit Feedback
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'courses:feedback' course.slug %}" class="btn btn-primary">
+                                        <i class="fas fa-star"></i> Leave Feedback
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            {% if course.is_full %}
+                                <div class="alert alert-warning" role="alert">
+                                    <i class="fas fa-exclamation-triangle"></i> This course is full.
+                                </div>
+                            {% else %}
+                                <div class="d-grid">
+                                    <a href="{% url 'courses:enroll' course.slug %}" class="btn btn-success">
+                                        <i class="fas fa-plus"></i> Enroll Now
+                                    </a>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    {% elif user.is_teacher and course.teacher == user %}
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-chalkboard-teacher"></i> You are the instructor for this course.
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'courses:edit' course.slug %}" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Edit Course
+                            </a>
+                            <a href="{% url 'chat:create_room' course.slug %}" class="btn btn-info">
+                                <i class="fas fa-comments"></i> Create Chat Room
+                            </a>
+                            <a href="{% url 'courses:delete' course.slug %}" class="btn btn-danger" 
+                               onclick="return confirm('Are you sure you want to delete this course? This action cannot be undone and will remove all course data including enrollments, materials, and assignments.')">
+                                <i class="fas fa-trash"></i> Delete Course
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Enrolled Students (for teachers) -->
+            {% if user.is_teacher and course.teacher == user and enrolled_students %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Enrolled Students ({{ enrolled_students.count }})</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for enrollment in enrolled_students %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ enrollment.student.get_full_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">@{{ enrollment.student.username }}</small>
+                                    {% if enrollment.is_blocked %}
+                                        <span class="badge bg-danger ms-1">Blocked</span>
+                                    {% endif %}
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{% url 'accounts:dashboard' pk=enrollment.student.pk %}" class="btn btn-outline-primary">
+                                        <i class="fas fa-user"></i>
+                                    </a>
+                                    <a href="{% url 'courses:block_student' course.slug enrollment.student.id %}" class="btn btn-outline-danger">
+                                        {% if enrollment.is_blocked %}
+                                            <i class="fas fa-unlock"></i>
+                                        {% else %}
+                                            <i class="fas fa-ban"></i>
+                                        {% endif %}
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Quick Info -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Quick Info</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Course Code:</strong> {{ course.code }}</p>
+                    <p><strong>Credits:</strong> {{ course.credits }}</p>
+                    <p><strong>Start Date:</strong> {{ course.start_date|date:"F j, Y" }}</p>
+                    <p><strong>End Date:</strong> {{ course.end_date|date:"F j, Y" }}</p>
+                    <p><strong>Max Students:</strong> {{ course.max_students }}</p>
+                    <p><strong>Current Enrollment:</strong> {{ course.enrolled_count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

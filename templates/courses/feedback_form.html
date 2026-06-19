@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Leave Feedback - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        {% if editing %}
+                            <i class="fas fa-edit"></i> Edit Course Feedback
+                        {% else %}
+                            <i class="fas fa-star"></i> Leave Course Feedback
+                        {% endif %}
+                    </h3>
+                    <h6 class="text-muted mb-0">{{ course.code }} - {{ course.title }}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        {% if editing %}
+                            <strong>Update your feedback:</strong> You can modify your rating and comments for this course.
+                        {% else %}
+                            <strong>Your feedback matters!</strong> Help other students by sharing your experience with this course.
+                        {% endif %}
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Rating *</label>
+                            <div class="rating-container">
+                                {% for choice in form.rating %}
+                                    <div class="rating-option">
+                                        {{ choice.tag }}
+                                        <label class="rating-label" for="{{ choice.id_for_label }}">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= choice.choice_value|default:choice.choice_label %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-muted"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="rating-text">({{ choice.choice_label }} star{{ choice.choice_label|pluralize }})</span>
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.rating.errors %}
+                                <div class="text-danger small">{{ form.rating.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        {{ form.comment|as_crispy_field }}
+                        
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Please note:</strong> Your feedback will be visible to other students and the instructor. Be constructive and respectful.
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'courses:detail' course.slug %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Course
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                {% if editing %}
+                                    <i class="fas fa-save"></i> Update Feedback
+                                {% else %}
+                                    <i class="fas fa-paper-plane"></i> Submit Feedback
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Course Summary -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Course Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Instructor:</strong> {{ course.teacher.get_full_name }}</p>
+                            <p><strong>Credits:</strong> {{ course.credits }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Duration:</strong> {{ course.start_date|date:"M d" }} - {{ course.end_date|date:"M d, Y" }}</p>
+                            <p><strong>Students:</strong> {{ course.enrolled_count }} / {{ course.max_students }}</p>
+                        </div>
+                    </div>
+                    <p><strong>Description:</strong> {{ course.description|truncatewords:30 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.rating-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.rating-option {
+    display: flex;
+    align-items: center;
+}
+
+.rating-option input[type="radio"] {
+    display: none;
+}
+
+.rating-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    transition: background-color 0.2s;
+    margin: 0;
+    gap: 0.5rem;
+}
+
+.rating-label:hover {
+    background-color: #f8f9fa;
+}
+
+.rating-option input[type="radio"]:checked + .rating-label {
+    background-color: #e3f2fd;
+    border: 2px solid #2196f3;
+}
+
+.rating-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-left: 0.25rem;
+}
+
+.rating-option input[type="radio"]:checked + .rating-label .rating-text {
+    color: #2196f3;
+    font-weight: 500;
+}
+
+.rating-label .fas.fa-star,
+.rating-label .far.fa-star {
+    font-size: 1.1em;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Search Users{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-search"></i> Search Users</h3>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="mb-4">
+                        <div class="row">
+                            <div class="col-md-8">
+                                {{ form.query|as_crispy_field }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ form.role|as_crispy_field }}
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    {% if users %}
+                        <div class="row">
+                            {% for user in users %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-2">
+                                                {% if user.avatar %}
+                                                    <img src="{{ user.avatar.url }}" alt="{{ user.display_name }}" class="rounded-circle me-3" style="width: 40px; height: 40px;">
+                                                {% else %}
+                                                    <div class="bg-secondary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                        <i class="fas fa-user text-white"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="card-title mb-0">{{ user.display_name }}</h6>
+                                                    <small class="text-muted">@{{ user.username }}</small>
+                                                </div>
+                                            </div>
+                                            
+                                            <p class="card-text">
+                                                <span class="badge bg-{% if user.is_teacher %}primary{% else %}success{% endif %}">
+                                                    {{ user.get_role_display }}
+                                                </span>
+                                            </p>
+                                            
+                                            {% if user.bio %}
+                                                <p class="card-text text-muted small">{{ user.bio|truncatewords:10 }}</p>
+                                            {% endif %}
+                                            
+                                            <div class="d-flex justify-content-between">
+                                                <a href="{% url 'accounts:dashboard' pk=user.pk %}" class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-user"></i> View Profile
+                                                </a>
+                                                <a href="{% url 'accounts:follow_user' pk=user.pk %}" class="btn btn-outline-info btn-sm">
+                                                    <i class="fas fa-user-plus"></i> Follow
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if is_paginated %}
+                            <nav aria-label="User search pagination" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    {% if page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% if form.query.value %}query={{ form.query.value }}&{% endif %}{% if form.role.value %}role={{ form.role.value }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for num in page_obj.paginator.page_range %}
+                                        {% if page_obj.number == num %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ num }}</span>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?{% if form.query.value %}query={{ form.query.value }}&{% endif %}{% if form.role.value %}role={{ form.role.value }}&{% endif %}page={{ num }}">{{ num }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% if form.query.value %}query={{ form.query.value }}&{% endif %}{% if form.role.value %}role={{ form.role.value }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        {% if request.GET.query or request.GET.role %}
+                            <div class="alert alert-info" role="alert">
+                                <h4 class="alert-heading">No users found</h4>
+                                <p>No users match your search criteria. Try adjusting your search terms.</p>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info" role="alert">
+                                <h4 class="alert-heading">Start searching</h4>
+                                <p>Use the search form above to find students and teachers.</p>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

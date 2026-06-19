@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Post Status Update{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-bullhorn"></i> Post Status Update
+                    </h3>
+                </div>
+                <div class="card-body">
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {{ form.content|as_crispy_field }}
+                        
+                        <div class="form-check mb-3">
+                            {{ form.is_public }}
+                            <label class="form-check-label" for="{{ form.is_public.id_for_label }}">
+                                <i class="fas fa-globe"></i> Make this post public (visible to all users)
+                            </label>
+                            <small class="form-text text-muted d-block">
+                                Unchecked posts are only visible to users following you
+                            </small>
+                        </div>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Sharing Guidelines:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Share your learning progress and achievements</li>
+                                <li>Ask questions or share helpful resources</li>
+                                <li>Be respectful and constructive</li>
+                                <li>Keep content relevant to your academic journey</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Post Update
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

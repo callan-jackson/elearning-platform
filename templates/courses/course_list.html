@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - eLearning Platform{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <h2>Available Courses</h2>
+    </div>
+    <div class="col text-end">
+        {% if user.is_teacher %}
+            <a href="{% url 'courses:create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Course
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Search Form -->
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control" 
+               placeholder="Search courses..." value="{{ request.GET.search }}">
+        <button class="btn btn-primary" type="submit">
+            <i class="fas fa-search"></i> Search
+        </button>
+    </div>
+</form>
+
+<!-- Course Grid -->
+<div class="row">
+    {% for course in courses %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 {% if user.is_teacher and course.teacher == user %}border-primary{% endif %}">
+                {% if user.is_teacher and course.teacher == user %}
+                    <div class="card-header bg-primary text-white">
+                        <small><i class="fas fa-crown"></i> Your Course</small>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">
+                        {{ course.title }}
+                        {% if user.is_teacher and course.teacher == user %}
+                            <span class="badge bg-primary ms-2">Owner</span>
+                        {% endif %}
+                    </h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ course.code }}</h6>
+                    <p class="card-text">{{ course.description|truncatewords:20 }}</p>
+                    
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-user"></i> 
+                            {% if user.is_teacher and course.teacher == user %}
+                                You
+                            {% else %}
+                                {{ course.teacher.display_name }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <small>
+                            <i class="fas fa-users"></i> {{ course.enrolled_count }}/{{ course.max_students }} students
+                        </small>
+                    </div>
+                    
+                    {% if course.avg_rating %}
+                        <div class="mb-2">
+                            <small>
+                                <i class="fas fa-star text-warning"></i> {{ course.avg_rating|floatformat:1 }}/5
+                            </small>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-flex flex-wrap gap-1">
+                        <a href="{% url 'courses:detail' slug=course.slug %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                        
+                        {% if user.is_teacher and course.teacher == user %}
+                            <a href="{% url 'courses:edit' slug=course.slug %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'courses:delete' slug=course.slug %}" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        {% elif user.is_student %}
+                            {% if course.id in enrolled_courses %}
+                                <span class="badge bg-success">Enrolled</span>
+                            {% elif not course.is_full %}
+                                <a href="{% url 'courses:enroll' slug=course.slug %}" 
+                                   class="btn btn-success btn-sm">Enroll</a>
+                            {% else %}
+                                <span class="badge bg-danger">Full</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col">
+            <p class="text-muted">No courses available.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                        Previous
+                    </a>
+                </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                        Next
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

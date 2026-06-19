@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat Rooms{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-comments"></i> Chat Rooms</h1>
+                {% if user.is_teacher %}
+                    <small class="text-muted">Manage your course discussions</small>
+                {% else %}
+                    <small class="text-muted">Join course discussions</small>
+                {% endif %}
+            </div>
+
+            {% if rooms %}
+                <div class="row">
+                    {% for room in rooms %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-comments text-primary"></i> {{ room.name }}
+                                    </h5>
+                                    
+                                    {% if room.course %}
+                                        <h6 class="card-subtitle mb-2 text-muted">
+                                            {{ room.course.code }} - {{ room.course.title }}
+                                        </h6>
+                                        <p class="card-text text-muted">
+                                            <small>Teacher: {{ room.course.teacher.get_full_name }}</small>
+                                        </p>
+                                    {% endif %}
+
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-users"></i> {{ room.participants.count }} participants
+                                        </small>
+                                        <small class="text-muted">
+                                            Created {{ room.created_at|timesince }} ago
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-flex justify-content-between">
+                                        <a href="{% url 'chat:room' room_id=room.id %}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-comment"></i> Join Chat
+                                        </a>
+                                        {% if room.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info" role="alert">
+                    <h4 class="alert-heading">No chat rooms available</h4>
+                    {% if user.is_teacher %}
+                        <p>You haven't created any chat rooms yet. Chat rooms are automatically created for your courses when students enroll.</p>
+                        <hr>
+                        <p class="mb-0">
+                            <a href="{% url 'courses:list' %}" class="btn btn-primary">
+                                <i class="fas fa-graduation-cap"></i> View Your Courses
+                            </a>
+                        </p>
+                    {% else %}
+                        <p>You don't have access to any chat rooms yet. Chat rooms become available when you enroll in courses.</p>
+                        <hr>
+                        <p class="mb-0">
+                            <a href="{% url 'courses:list' %}" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Browse Courses
+                            </a>
+                        </p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if user.is_teacher %}
+                <!-- Quick actions for teachers -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'courses:list' %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-graduation-cap"></i> Manage Courses
+                            </a>
+                            <a href="{% url 'accounts:user_search' %}" class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-search"></i> Search Users
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Auto-refresh every 30 seconds -->
+<script>
+    setTimeout(function(){
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %}

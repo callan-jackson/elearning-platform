@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Edit Assignment{% else %}Create Assignment{% endif %} - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-tasks"></i> {% if object %}Edit Assignment{% else %}Create Assignment{% endif %}
+                    </h3>
+                    <h6 class="text-muted mb-0">{{ course.code }} - {{ course.title }}</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {{ form.title|as_crispy_field }}
+                        {{ form.description|as_crispy_field }}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.due_date|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.points|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Assignment Guidelines:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>All enrolled students will be notified about new assignments</li>
+                                <li>Set a clear due date and time</li>
+                                <li>Provide detailed instructions in the description</li>
+                                <li>Points will be used for grading</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'courses:detail' course.slug %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Course
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                {% if object %}
+                                    <i class="fas fa-save"></i> Update Assignment
+                                {% else %}
+                                    <i class="fas fa-plus"></i> Create Assignment
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

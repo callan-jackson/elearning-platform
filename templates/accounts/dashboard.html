@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.display_name }} - Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if profile_user.avatar %}
+                    <img src="{{ profile_user.avatar.url }}" class="rounded-circle" width="150" height="150">
+                {% else %}
+                    <i class="fas fa-user-circle fa-8x text-muted"></i>
+                {% endif %}
+                <h3 class="mt-3">{{ profile_user.display_name }}</h3>
+                <p class="text-muted">{{ profile_user.role|title }}</p>
+                {% if profile_user.bio %}
+                    <p>{{ profile_user.bio }}</p>
+                {% endif %}
+                
+                {% if user == profile_user %}
+                    <a href="{% url 'accounts:profile_edit' pk=profile_user.pk %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+                {% elif user.is_authenticated %}
+                    {% if is_following %}
+                        <a href="{% url 'accounts:follow_user' pk=profile_user.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-user-minus"></i> Unfollow
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:follow_user' pk=profile_user.pk %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Follow
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- User Info -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ profile_user.username }}</p>
+                <p><strong>Email:</strong> {{ profile_user.email }}</p>
+                <p><strong>Joined:</strong> {{ profile_user.created_at|date:"F d, Y" }}</p>
+                {% if profile_user.city %}
+                    <p><strong>Location:</strong> {{ profile_user.city }}, {{ profile_user.country }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <!-- Status Updates -->
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Status Updates</h5>
+                {% if user == profile_user %}
+                    <a href="{% url 'accounts:status_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> New Status
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% for status in status_updates %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <p>{{ status.content }}</p>
+                        <small class="text-muted">
+                            {{ status.created_at|date:"F d, Y g:i A" }}
+                            {% if not status.is_public %}
+                                <i class="fas fa-lock"></i> Private
+                            {% endif %}
+                        </small>
+                        {% if user == profile_user %}
+                            <a href="{% url 'accounts:status_delete' pk=status.pk %}" 
+                               class="btn btn-sm btn-danger float-end">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No status updates yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Courses Section -->
+        <div class="card">
+            <div class="card-header">
+                <h5>
+                    {% if profile_user.is_teacher %}
+                        Teaching Courses
+                    {% else %}
+                        Enrolled Courses
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if profile_user.is_teacher %}
+                    {% for course in courses %}
+                        <div class="mb-2">
+                            <a href="{% url 'courses:detail' slug=course.slug %}">
+                                {{ course.code }} - {{ course.title }}
+                            </a>
+                            <span class="badge bg-primary">{{ course.enrolled_count }} students</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No courses yet.</p>
+                    {% endfor %}
+                {% else %}
+                    {% for enrollment in enrollments %}
+                        <div class="mb-2">
+                            <a href="{% url 'courses:detail' slug=enrollment.course.slug %}">
+                                {{ enrollment.course.code }} - {{ enrollment.course.title }}
+                            </a>
+                            {% if enrollment.grade %}
+                                <span class="badge bg-success">Grade: {{ enrollment.grade }}</span>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">Not enrolled in any courses.</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Upcoming Deadlines (Students Only) -->
+        {% if profile_user.is_student and upcoming_deadlines %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Upcoming Deadlines</h5>
+                </div>
+                <div class="card-body">
+                    {% for assignment in upcoming_deadlines %}
+                        <div class="mb-2">
+                            <strong>{{ assignment.title }}</strong>
+                            <br>
+                            <small class="text-muted">
+                                {{ assignment.course.code }} - Due: {{ assignment.due_date|date:"F d, Y g:i A" }}
+                            </small>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
