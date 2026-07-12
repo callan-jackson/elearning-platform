@@ -11,26 +11,43 @@ services:
       - POSTGRES_PASSWORD=elearning_pass
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elearning_user -d elearning_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   web:
     build: .
-    command: python manage.py runserver 0.0.0.0:8000
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     volumes:
       - .:/code
     ports:
       - "8000:8000"
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       - DEBUG=True
-      - SECRET_KEY=your-secret-key-here
-      - DATABASE_URL=postgresql://elearning_user:elearning_pass@db:5432/elearning_db
+      - SECRET_KEY=dev-only-change-me
+      - DB_NAME=elearning_db
+      - DB_USER=elearning_user
+      - DB_PASSWORD=elearning_pass
+      - DB_HOST=db
+      - DB_PORT=5432
+      - REDIS_HOST=redis
       - REDIS_URL=redis://redis:6379/0
 
   celery:
@@ -39,12 +56,19 @@ services:
     volumes:
       - .:/code
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       - DEBUG=True
-      - SECRET_KEY=your-secret-key-here
-      - DATABASE_URL=postgresql://elearning_user:elearning_pass@db:5432/elearning_db
+      - SECRET_KEY=dev-only-change-me
+      - DB_NAME=elearning_db
+      - DB_USER=elearning_user
+      - DB_PASSWORD=elearning_pass
+      - DB_HOST=db
+      - DB_PORT=5432
+      - REDIS_HOST=redis
       - REDIS_URL=redis://redis:6379/0
 
 volumes:

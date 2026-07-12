@@ -58,7 +58,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'elearning_platform.urls'
 
-# Fix for test redirects - disable automatic slash appending during tests
+# Redirect requests without a trailing slash to the slashed URL when no view matches.
 APPEND_SLASH = True
 
 TEMPLATES = [
