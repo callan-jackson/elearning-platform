@@ -4,7 +4,7 @@
 
 A full-stack Django learning-management system with role-based access, real-time chat, background notifications and a REST API. Students enrol on courses, teachers manage content and assignments, and admins oversee the platform — with live per-course discussion over WebSockets.
 
-> Built for the University of London CM3035 *Advanced Web Development* module. Containerised with Docker, backed by a REST API with interactive Swagger docs, and covered by an automated test suite that runs on every push via GitHub Actions.
+> Containerised with Docker, backed by a REST API with interactive Swagger docs, and covered by an automated test suite that runs on every push via GitHub Actions.
 
 ## Highlights
 
