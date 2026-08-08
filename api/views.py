@@ -55,7 +55,16 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_fields = ['role']
     search_fields = ['username', 'first_name', 'last_name', 'email']
     ordering_fields = ['created_at', 'username']
-    
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        # Only teachers get to browse the full directory
+        if self.action == 'list' and not self.request.user.is_teacher:
+            return queryset.filter(pk=self.request.user.pk)
+
+        return queryset
+
     @action(detail=False, methods=['get'])
     def me(self, request):
         """

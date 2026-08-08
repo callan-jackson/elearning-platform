@@ -15,9 +15,11 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Avg, Count, Q
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.text import slugify
+from django.views.decorators.http import require_POST
 from django.views.generic import (
     ListView, DetailView, CreateView, UpdateView, DeleteView
 )
@@ -191,6 +193,7 @@ class CourseDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         return super().delete(request, *args, **kwargs)
 
 
+@require_POST
 @login_required
 @user_passes_test(is_student)
 def enroll_course(request, slug):
@@ -229,32 +232,33 @@ def enroll_course(request, slug):
         messages.success(request, f'Successfully enrolled in {course.title}!')
     else:
         messages.success(request, 'Successfully re-enrolled in the course!')
-        
-        # Add student to course chat room
-        from chat.models import ChatRoom
-        chat_room, room_created = ChatRoom.objects.get_or_create(
-            course=course,
-            defaults={
-                'name': f"{course.code} - Discussion",
-                'is_active': True
-            }
-        )
-        
-        # Add student as participant
-        chat_room.participants.add(request.user)
-        
-        # Add teacher if not already added
-        if not chat_room.participants.filter(id=course.teacher.id).exists():
-            chat_room.participants.add(course.teacher)
-        
-        # Send notification to teacher (using Celery) - temporarily disabled
-        # send_enrollment_notification.delay(enrollment.id)
-        
-        logger.info(f"Student {request.user.username} enrolled in {course.code}")
+    
+    # Add student to course chat room
+    from chat.models import ChatRoom
+    chat_room, room_created = ChatRoom.objects.get_or_create(
+        course=course,
+        defaults={
+            'name': f"{course.code} - Discussion",
+            'is_active': True
+        }
+    )
+    
+    # Add student as participant
+    chat_room.participants.add(request.user)
+    
+    # Add teacher if not already added
+    if not chat_room.participants.filter(id=course.teacher.id).exists():
+        chat_room.participants.add(course.teacher)
+    
+    # Send notification to teacher (using Celery) - temporarily disabled
+    # send_enrollment_notification.delay(enrollment.id)
+    
+    logger.info(f"Student {request.user.username} enrolled in {course.code}")
     
     return redirect('courses:detail', slug=slug)
 
 
+@require_POST
 @login_required
 @user_passes_test(is_student)
 def unenroll_course(request, slug):
@@ -319,6 +323,31 @@ def upload_material(request, slug):
     })
 
 
+@login_required
+def download_material(request, pk):
+    """Hand out a course material file to people entitled to it"""
+
+    material = get_object_or_404(CourseMaterial.objects.select_related('course'), pk=pk)
+    course = material.course
+
+    if course.teacher_id != request.user.pk:
+        entitled = Enrollment.objects.filter(
+            student=request.user,
+            course=course,
+            is_active=True,
+            is_blocked=False
+        ).exists()
+
+        if not entitled:
+            logger.warning(
+                f"User {request.user.username} denied download of material {material.pk}"
+            )
+            raise PermissionDenied("You do not have access to this course material.")
+
+    return redirect(material.file.url)
+
+
+@require_POST
 @login_required
 @user_passes_test(is_teacher)
 def block_student(request, slug, student_id):

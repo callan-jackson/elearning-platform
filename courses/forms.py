@@ -2,9 +2,28 @@
 Forms for course management with validation
 """
 
+import os
+
 from django import forms
 from django.core.exceptions import ValidationError
 from .models import Course, CourseMaterial, CourseFeedback, Assignment
+
+# Extensions teachers are allowed to share as course material
+ALLOWED_MATERIAL_EXTENSIONS = {
+    'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx',
+    'txt', 'md', 'csv', 'zip',
+    'png', 'jpg', 'jpeg', 'gif',
+    'mp4', 'webm', 'mp3',
+}
+
+# Types the browser would render as active content
+BLOCKED_MATERIAL_CONTENT_TYPES = {
+    'text/html',
+    'application/xhtml+xml',
+    'image/svg+xml',
+    'application/javascript',
+    'text/javascript',
+}
 
 
 class CourseForm(forms.ModelForm):
@@ -47,6 +66,15 @@ class CourseMaterialForm(forms.ModelForm):
             # Limit file size to 10MB
             if file.size > 10 * 1024 * 1024:
                 raise ValidationError("File size cannot exceed 10MB.")
+
+            extension = os.path.splitext(file.name)[1].lstrip('.').lower()
+            if extension not in ALLOWED_MATERIAL_EXTENSIONS:
+                allowed = ', '.join(sorted(ALLOWED_MATERIAL_EXTENSIONS))
+                raise ValidationError(f"Files of type '{extension}' are not allowed. Allowed types: {allowed}.")
+
+            content_type = getattr(file, 'content_type', '') or ''
+            if content_type.split(';')[0].strip().lower() in BLOCKED_MATERIAL_CONTENT_TYPES:
+                raise ValidationError("This file type cannot be uploaded as course material.")
         return file
 
 

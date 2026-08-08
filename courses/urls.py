@@ -21,6 +21,7 @@ urlpatterns = [
     path('<slug:slug>/assignment/new/', views.AssignmentCreateView.as_view(), name='assignment_create'),
     path('assignment/<int:pk>/edit/', views.AssignmentUpdateView.as_view(), name='assignment_edit'),
     path('assignment/<int:pk>/delete/', views.AssignmentDeleteView.as_view(), name='assignment_delete'),
+    path('material/<int:pk>/download/', views.download_material, name='material_download'),
     path('material/<int:pk>/edit/', views.CourseMaterialUpdateView.as_view(), name='material_edit'),
     path('material/<int:pk>/delete/', views.CourseMaterialDeleteView.as_view(), name='material_delete'),
     

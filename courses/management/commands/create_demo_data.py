@@ -2,7 +2,8 @@
 Management command to create demo data for testing
 """
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from datetime import timedelta
@@ -16,7 +17,20 @@ User = get_user_model()
 class Command(BaseCommand):
     help = 'Creates demo data for testing the application'
     
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--force',
+            action='store_true',
+            help='Create demo data even when DEBUG is False',
+        )
+    
     def handle(self, *args, **options):
+        if not settings.DEBUG and not options['force']:
+            raise CommandError(
+                'Refusing to create demo accounts with DEBUG disabled. '
+                'Re-run with --force if this really is a throwaway environment.'
+            )
+        
         self.stdout.write('Creating demo data...')
         
         # Create admin user

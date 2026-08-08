@@ -20,6 +20,21 @@ class UserSerializer(serializers.ModelSerializer):
                  'bio', 'avatar', 'created_at', 'courses_count']
         read_only_fields = ['id', 'created_at']
     
+    def get_fields(self):
+        """Email is only visible to the user themselves and to teachers"""
+        fields = super().get_fields()
+
+        request = self.context.get('request')
+        viewer = getattr(request, 'user', None)
+
+        if not (viewer and viewer.is_authenticated and viewer.is_teacher):
+            instance = self.instance
+            if isinstance(instance, User) and viewer == instance:
+                return fields
+            fields.pop('email', None)
+
+        return fields
+
     def get_courses_count(self, obj):
         if obj.is_teacher:
             return obj.taught_courses.count()

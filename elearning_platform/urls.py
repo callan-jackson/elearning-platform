@@ -3,12 +3,26 @@ Main URL configuration implementing RESTful routing patterns.
 """
 
 from django.contrib import admin
+from django.db import connection
+from django.http import JsonResponse
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework import permissions
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
+
+
+def healthz(request):
+    """Liveness probe - confirms the process can reach the database"""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+    except Exception:
+        return JsonResponse({'status': 'error', 'database': 'unavailable'}, status=503)
+
+    return JsonResponse({'status': 'ok'})
+
 
 schema_view = get_schema_view(
     openapi.Info(
@@ -19,12 +33,13 @@ schema_view = get_schema_view(
         contact=openapi.Contact(email="admin@elearning.com"),
         license=openapi.License(name="MIT License"),
     ),
-    public=True,
-    permission_classes=(permissions.AllowAny,),
+    public=False,
+    permission_classes=(permissions.IsAdminUser,),
 )
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('healthz/', healthz, name='healthz'),
     path('', include('accounts.urls')),
     path('courses/', include('courses.urls')),
     path('chat/', include('chat.urls')),

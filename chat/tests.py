@@ -38,6 +38,7 @@ class ChatConsumerTests(TransactionTestCase):
             username='student2', email='student2@test.com', password='pw', role='student'
         )
         self.room = ChatRoom.objects.create(name='Course discussion')
+        self.room.participants.add(self.student, self.other)
 
     def _connect(self, user):
         """Build a communicator for self.room with the given user in scope."""
@@ -77,6 +78,17 @@ class ChatConsumerTests(TransactionTestCase):
 
     async def _unauthenticated_connection_is_rejected(self):
         communicator = self._connect(AnonymousUser())
+        connected, _ = await communicator.connect()
+        self.assertFalse(connected)
+
+    def test_non_participant_connection_is_rejected(self):
+        async_to_sync(self._non_participant_connection_is_rejected)()
+
+    async def _non_participant_connection_is_rejected(self):
+        outsider = await database_sync_to_async(User.objects.create_user)(
+            username='outsider', email='outsider@test.com', password='pw', role='student'
+        )
+        communicator = self._connect(outsider)
         connected, _ = await communicator.connect()
         self.assertFalse(connected)
 

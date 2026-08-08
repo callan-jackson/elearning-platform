@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 from django.db.models import Q
 
@@ -67,8 +68,13 @@ def chat_room(request, room_id):
             elif not enrollment.is_active:
                 messages.error(request, f"You cannot join the chat for {room.course.code} because your enrollment is no longer active.")
                 return redirect('chat:room_list')
+    else:
+        # Rooms without a course are private groups - you have to be a member already
+        if not room.participants.filter(id=user.id).exists():
+            messages.error(request, "You do not have access to this chat room.")
+            return redirect('chat:room_list')
     
-    # Add user to participants if not already
+    # Course members join the room the first time they open it
     if not room.participants.filter(id=user.id).exists():
         room.participants.add(user)
     
@@ -86,6 +92,7 @@ def chat_room(request, room_id):
     })
 
 
+@require_POST
 @login_required
 def create_course_room(request, course_slug):
     """Create a chat room for a course"""

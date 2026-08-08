@@ -6,31 +6,43 @@ Based on Django Channels patterns from lectures.
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
+from django.core.exceptions import ValidationError
 import logging
 
 from .models import ChatRoom, ChatMessage
+from courses.models import Enrollment
 
 logger = logging.getLogger(__name__)
+
+MAX_MESSAGE_LENGTH = 2000
 
 
 class ChatConsumer(AsyncWebsocketConsumer):
     """Handles WebSocket connections for chat rooms"""
-    
+
     async def connect(self):
         """Handle WebSocket connection"""
         self.room_id = self.scope['url_route']['kwargs']['room_id']
         self.room_group_name = f'chat_{self.room_id}'
         self.user = self.scope['user']
-        
+        self.joined_group = False
+
         if not self.user.is_authenticated:  # Boot out unauthenticated users
-            await self.close()
+            logger.warning(f"Unauthenticated connection attempt to room {self.room_id}")
+            await self.close(code=4401)
             return
-        
+
+        if not await self.user_can_access_room():
+            logger.warning(f"User {self.user.username} denied access to room {self.room_id}")
+            await self.close(code=4403)
+            return
+
         # Join the chat room group
         await self.channel_layer.group_add(
             self.room_group_name,
             self.channel_name
         )
+        self.joined_group = True
         
         await self.accept()
         
@@ -48,7 +60,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
     async def disconnect(self, close_code):
         """Handle WebSocket disconnection"""
-        if hasattr(self, 'room_group_name'):
+        if getattr(self, 'joined_group', False):
             # Tell everyone user is leaving
             await self.channel_layer.group_send(
                 self.room_group_name,
@@ -84,11 +96,22 @@ class ChatConsumer(AsyncWebsocketConsumer):
     
     async def handle_message(self, data):
         """Process and broadcast chat message"""
-        message = data.get('message', '').strip()
-        
+        message = data.get('message')
+
+        if not isinstance(message, str):
+            return
+
+        message = message.strip()[:MAX_MESSAGE_LENGTH]
+
         if not message:
             return
-        
+
+        # Access can be revoked mid-session, so re-check before persisting
+        if not await self.user_can_access_room():
+            logger.warning(f"User {self.user.username} lost access to room {self.room_id}")
+            await self.close(code=4403)
+            return
+
         # Save message to database
         saved_message = await self.save_message(message)
         
@@ -159,9 +182,34 @@ class ChatConsumer(AsyncWebsocketConsumer):
             }))
     
     @database_sync_to_async
+    def user_can_access_room(self):
+        """Check the connected user is allowed to take part in this room"""
+        try:
+            room = ChatRoom.objects.select_related('course').get(
+                id=self.room_id,
+                is_active=True
+            )
+        except (ChatRoom.DoesNotExist, ValidationError, ValueError):
+            return False
+
+        # Rooms without a course are private groups - membership is the only key
+        if room.course is None:
+            return room.participants.filter(pk=self.user.pk).exists()
+
+        if room.course.teacher_id == self.user.pk:
+            return True
+
+        return Enrollment.objects.filter(
+            student=self.user,
+            course=room.course,
+            is_active=True,
+            is_blocked=False
+        ).exists()
+
+    @database_sync_to_async
     def save_message(self, content):
         """Save message to database"""
-        room = ChatRoom.objects.get(id=self.room_id)
+        room = ChatRoom.objects.get(id=self.room_id, is_active=True)
         message = ChatMessage.objects.create(
             room=room,
             sender=self.user,

@@ -5,9 +5,22 @@ Views for notifications
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, get_object_or_404
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 
 from .models import Notification
+
+
+def _safe_redirect_target(request, url):
+    """Return url only if it points back at this site, otherwise None"""
+    if url and url_has_allowed_host_and_scheme(
+        url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure()
+    ):
+        return url
+    return None
 
 
 class NotificationListView(LoginRequiredMixin, ListView):
@@ -27,6 +40,7 @@ class NotificationListView(LoginRequiredMixin, ListView):
         return context
 
 
+@require_POST
 @login_required
 def mark_as_read(request, pk):
     """Mark notification as read"""
@@ -35,12 +49,17 @@ def mark_as_read(request, pk):
     notification.is_read = True
     notification.save()
     
-    if notification.link:
-        return redirect(notification.link)
+    target = (
+        _safe_redirect_target(request, request.POST.get('next'))
+        or _safe_redirect_target(request, notification.link)
+    )
+    if target:
+        return redirect(target)
     
     return redirect('notifications:list')
 
 
+@require_POST
 @login_required
 def mark_all_as_read(request):
     """Mark all notifications as read"""
@@ -53,6 +72,7 @@ def mark_all_as_read(request):
     return redirect('notifications:list')
 
 
+@require_POST
 @login_required
 def delete_notification(request, pk):
     """Delete a single notification"""
@@ -61,9 +81,11 @@ def delete_notification(request, pk):
     notification.delete()
     
     # Return to notifications list or previous page
-    return redirect(request.GET.get('next', 'notifications:list'))
+    target = _safe_redirect_target(request, request.POST.get('next'))
+    return redirect(target or 'notifications:list')
 
 
+@require_POST
 @login_required
 def delete_all_notifications(request):
     """Delete all notifications for user"""

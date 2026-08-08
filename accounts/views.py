@@ -36,6 +36,7 @@ from django.db.models import Q
 from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django.views.generic import (
     CreateView, DetailView, UpdateView, ListView, DeleteView
 )
@@ -199,20 +200,27 @@ class UserDashboardView(LoginRequiredMixin, DetailView):
         """
         context = super().get_context_data(**kwargs)
         user = self.get_object()
+        viewer = self.request.user
+        is_own_dashboard = viewer == user
+        # Academic detail (enrolments, grades, deadlines) is not public
+        can_see_academic_data = is_own_dashboard or viewer.is_teacher
         
         # Role-based course information with query optimization
         if user.is_teacher:
             # Teachers: Show courses they teach with basic stats
             context['courses'] = user.taught_courses.all()[:5]
-        else:
+        elif can_see_academic_data:
             # Students: Show enrolled courses with related course data
             context['enrollments'] = user.enrollments.select_related('course').all()[:5]
         
-        # Recent status updates for activity feed
-        context['status_updates'] = user.status_updates.all()[:10]
+        # Recent status updates for activity feed - private ones stay with their author
+        status_updates = user.status_updates.all()
+        if not is_own_dashboard:
+            status_updates = status_updates.filter(is_public=True)
+        context['status_updates'] = status_updates[:10]
         
         # Student-specific: Upcoming assignment deadlines
-        if user.is_student:
+        if user.is_student and can_see_academic_data:
             from courses.models import Assignment
             # Query assignments for enrolled courses with future due dates
             context['upcoming_deadlines'] = Assignment.objects.filter(
@@ -221,9 +229,9 @@ class UserDashboardView(LoginRequiredMixin, DetailView):
             ).order_by('due_date')[:5]
         
         # Social feature: Check following relationship for profile viewing
-        if self.request.user.is_authenticated and self.request.user != user:
+        if viewer.is_authenticated and not is_own_dashboard:
             context['is_following'] = UserConnection.objects.filter(
-                follower=self.request.user,
+                follower=viewer,
                 following=user
             ).exists()
         
@@ -361,6 +369,7 @@ class UserSearchView(LoginRequiredMixin, ListView):
         return context
 
 
+@require_POST
 @login_required
 def follow_user(request, pk):
     """Follow/unfollow a user"""
