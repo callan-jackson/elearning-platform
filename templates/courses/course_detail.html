@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %}{{ course.title }}{% endblock %}
+{% block title %}{{ course.title }} - Lernova{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
@@ -99,7 +99,7 @@
                                             </small>
                                         </div>
                                         <div class="btn-group" role="group">
-                                            <a href="{{ material.file.url }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                            <a href="{% url 'courses:material_download' material.pk %}" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">
                                                 <i class="fas fa-download"></i> Download
                                             </a>
                                             {% if user.is_teacher and course.teacher == user %}
@@ -225,9 +225,13 @@
                                 <i class="fas fa-check-circle"></i> You are enrolled in this course!
                             </div>
                             <div class="d-grid gap-2">
-                                <a href="{% url 'courses:unenroll' course.slug %}" class="btn btn-outline-danger">
-                                    <i class="fas fa-sign-out-alt"></i> Unenroll
-                                </a>
+                                <form method="post" action="{% url 'courses:unenroll' course.slug %}" class="d-grid"
+                                      onsubmit="return confirm('Are you sure you want to unenroll from this course?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="fas fa-sign-out-alt"></i> Unenroll
+                                    </button>
+                                </form>
                                 {% if has_feedback %}
                                     <a href="{% url 'courses:feedback_edit' course.slug %}" class="btn btn-warning">
                                         <i class="fas fa-edit"></i> Edit Feedback
@@ -244,11 +248,12 @@
                                     <i class="fas fa-exclamation-triangle"></i> This course is full.
                                 </div>
                             {% else %}
-                                <div class="d-grid">
-                                    <a href="{% url 'courses:enroll' course.slug %}" class="btn btn-success">
+                                <form method="post" action="{% url 'courses:enroll' course.slug %}" class="d-grid">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success">
                                         <i class="fas fa-plus"></i> Enroll Now
-                                    </a>
-                                </div>
+                                    </button>
+                                </form>
                             {% endif %}
                         {% endif %}
                     {% elif user.is_teacher and course.teacher == user %}
@@ -259,9 +264,12 @@
                             <a href="{% url 'courses:edit' course.slug %}" class="btn btn-primary">
                                 <i class="fas fa-edit"></i> Edit Course
                             </a>
-                            <a href="{% url 'chat:create_room' course.slug %}" class="btn btn-info">
-                                <i class="fas fa-comments"></i> Create Chat Room
-                            </a>
+                            <form method="post" action="{% url 'chat:create_room' course.slug %}" class="d-grid">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-info">
+                                    <i class="fas fa-comments"></i> Create Chat Room
+                                </button>
+                            </form>
                             <a href="{% url 'courses:delete' course.slug %}" class="btn btn-danger" 
                                onclick="return confirm('Are you sure you want to delete this course? This action cannot be undone and will remove all course data including enrollments, materials, and assignments.')">
                                 <i class="fas fa-trash"></i> Delete Course
@@ -292,13 +300,17 @@
                                     <a href="{% url 'accounts:dashboard' pk=enrollment.student.pk %}" class="btn btn-outline-primary">
                                         <i class="fas fa-user"></i>
                                     </a>
-                                    <a href="{% url 'courses:block_student' course.slug enrollment.student.id %}" class="btn btn-outline-danger">
-                                        {% if enrollment.is_blocked %}
-                                            <i class="fas fa-unlock"></i>
-                                        {% else %}
-                                            <i class="fas fa-ban"></i>
-                                        {% endif %}
-                                    </a>
+                                    <form method="post" action="{% url 'courses:block_student' course.slug enrollment.student.id %}" class="d-inline"
+                                          onsubmit="return confirm('{% if enrollment.is_blocked %}Unblock this student?{% else %}Block this student? They will lose access to the course.{% endif %}')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger">
+                                            {% if enrollment.is_blocked %}
+                                                <i class="fas fa-unlock"></i>
+                                            {% else %}
+                                                <i class="fas fa-ban"></i>
+                                            {% endif %}
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         {% endfor %}

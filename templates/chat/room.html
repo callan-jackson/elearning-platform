@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Chat - {{ room.name }}{% endblock %}
+{% block title %}{{ room.name }} - Lernova Chat{% endblock %}
 
 {# Override the django_messages block to prevent Django messages from showing in chat #}
 {% block django_messages %}
@@ -8,31 +8,30 @@
 {% endblock %}
 
 {% block content %}
-<div class="row">
+<div class="row g-4">
     <div class="col-md-9">
         <div class="card">
             <div class="card-header">
-                <h5>{{ room.name }}</h5>
+                <h5><i class="fas fa-comments text-primary"></i> {{ room.name }}</h5>
             </div>
             <div class="card-body">
-                <div id="chat-messages" style="height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; background-color: #f8f9fa;">
+                <div id="chat-messages" class="chat-window mb-3">
                     {% for message in messages %}
-                        <div class="message mb-3 p-2" style="background-color: white; border-radius: 8px; border-left: 3px solid #007bff;">
-                            <strong class="text-primary">{{ message.sender.display_name }}:</strong> 
+                        <div class="message {% if message.sender == user %}message-own{% endif %}">
+                            <span class="message-author">{{ message.sender.display_name }}</span>
                             <span>{{ message.content }}</span>
-                            <br>
-                            <small class="text-muted">{{ message.timestamp|date:"g:i A" }}</small>
+                            <span class="message-time">{{ message.timestamp|date:"g:i A" }}</span>
                         </div>
                     {% endfor %}
                 </div>
-                
-                <div id="typing-indicator" class="text-muted mb-2" style="display: none;">
+
+                <div id="typing-indicator" class="typing-indicator mb-2" style="display: none;">
                     <small><i class="fas fa-ellipsis-h"></i> <span id="typing-user"></span> is typing...</small>
                 </div>
-                
+
                 <div class="input-group">
-                    <input type="text" id="message-input" class="form-control" 
-                           placeholder="Type your message..." autofocus>
+                    <input type="text" id="message-input" class="form-control"
+                           placeholder="Type your message..." aria-label="Message" autofocus>
                     <button id="send-button" class="btn btn-primary">
                         <i class="fas fa-paper-plane"></i> Send
                     </button>
@@ -40,17 +39,18 @@
             </div>
         </div>
     </div>
-    
+
     <div class="col-md-3">
         <div class="card">
             <div class="card-header">
                 <h6>Participants</h6>
             </div>
             <div class="card-body">
-                <ul id="participants-list" class="list-unstyled">
+                <ul id="participants-list" class="list-unstyled participant-list mb-0">
                     {% for participant in participants %}
                         <li>
-                            <i class="fas fa-user"></i> {{ participant.display_name }}
+                            <i class="fas fa-user text-muted"></i>
+                            <span class="flex-grow-1">{{ participant.display_name }}</span>
                             {% if participant.role == 'teacher' %}
                                 <span class="badge bg-primary">Teacher</span>
                             {% endif %}
@@ -66,30 +66,31 @@
     const roomId = "{{ room.id }}";
     const currentUser = "{{ user.username }}";
     const currentUserId = "{{ user.id }}";
-    
+
     // WebSocket connection
+    const wsScheme = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
     const chatSocket = new WebSocket(
-        'ws://' + window.location.host + '/ws/chat/' + roomId + '/'
+        wsScheme + window.location.host + '/ws/chat/' + roomId + '/'
     );
-    
+
     // Elements
     const messageInput = document.getElementById('message-input');
     const sendButton = document.getElementById('send-button');
     const chatMessages = document.getElementById('chat-messages');
     const typingIndicator = document.getElementById('typing-indicator');
     const typingUser = document.getElementById('typing-user');
-    
+
     // Typing indicator
     let typingTimer;
     let isTyping = false;
-    
+
     chatSocket.onopen = function(e) {
         console.log('WebSocket connected');
     };
-    
+
     chatSocket.onmessage = function(e) {
         const data = JSON.parse(e.data);
-        
+
         switch(data.type) {
             case 'message':
                 addMessage(data);
@@ -105,11 +106,11 @@
                 break;
         }
     };
-    
+
     chatSocket.onclose = function(e) {
         console.error('WebSocket closed unexpectedly');
     };
-    
+
     // Send message
     function sendMessage() {
         const message = messageInput.value.trim();
@@ -121,31 +122,45 @@
             messageInput.value = '';
         }
     }
-    
+
     // Add message to chat
     function addMessage(data) {
         const messageDiv = document.createElement('div');
-        messageDiv.className = 'message mb-3 p-2';
-        messageDiv.style.cssText = 'background-color: white; border-radius: 8px; border-left: 3px solid #007bff;';
-        messageDiv.innerHTML = `
-            <strong class="text-primary">${data.user}:</strong> 
-            <span>${data.message}</span>
-            <br>
-            <small class="text-muted">${new Date(data.timestamp).toLocaleTimeString()}</small>
-        `;
+        messageDiv.className = 'message';
+        if (String(data.user_id) === currentUserId) {
+            messageDiv.classList.add('message-own');
+        }
+
+        const author = document.createElement('span');
+        author.className = 'message-author';
+        author.textContent = data.user;
+
+        const body = document.createElement('span');
+        body.textContent = data.message;
+
+        const time = document.createElement('span');
+        time.className = 'message-time';
+        time.textContent = new Date(data.timestamp).toLocaleTimeString();
+
+        messageDiv.appendChild(author);
+        messageDiv.appendChild(body);
+        messageDiv.appendChild(time);
+
         chatMessages.appendChild(messageDiv);
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-    
+
     // Add system message
     function addSystemMessage(message) {
         const messageDiv = document.createElement('div');
-        messageDiv.className = 'text-center text-muted mb-2';
-        messageDiv.innerHTML = `<small>${message}</small>`;
+        messageDiv.className = 'message-system';
+        const text = document.createElement('small');
+        text.textContent = message;
+        messageDiv.appendChild(text);
         chatMessages.appendChild(messageDiv);
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-    
+
     // Handle typing indicator
     function handleTypingIndicator(data) {
         if (data.user_id !== currentUserId) {
@@ -157,7 +172,7 @@
             }
         }
     }
-    
+
     // Send typing indicator
     function sendTypingIndicator(typing) {
         chatSocket.send(JSON.stringify({
@@ -165,22 +180,22 @@
             'is_typing': typing
         }));
     }
-    
+
     // Event listeners
     sendButton.onclick = sendMessage;
-    
+
     messageInput.onkeyup = function(e) {
         if (e.keyCode === 13) {  // Enter key
             sendMessage();
         } else {
             // Handle typing indicator
             clearTimeout(typingTimer);
-            
+
             if (!isTyping) {
                 isTyping = true;
                 sendTypingIndicator(true);
             }
-            
+
             typingTimer = setTimeout(() => {
                 isTyping = false;
                 sendTypingIndicator(false);

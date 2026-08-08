@@ -2,25 +2,32 @@
 {% load crispy_forms_tags %}
 {% load static %}
 
-{% block title %}Login - eLearning Platform{% endblock %}
+{% block title %}Log in - Lernova{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="text-center mb-4 mt-3">
-            <img src="{% static 'images/logo.png' %}" alt="eLearning Platform" style="height: 96px;">
+<div class="auth-shell">
+    <div class="auth-panel">
+        <div class="auth-brand">
+            <img src="{% static 'images/logo.png' %}" alt="Lernova">
+            <span class="auth-wordmark">Lernova</span>
+            <span class="auth-tagline">Learn. Grow. Achieve.</span>
         </div>
-        <div class="card">
-            <div class="card-header">
-                <h4>Login</h4>
-            </div>
+
+        <div class="card auth-card">
             <div class="card-body">
+                <h1 class="auth-heading">Welcome back to Lernova</h1>
+                <p class="auth-sub">Log in to pick up where you left off.</p>
+
                 <form method="post">
                     {% csrf_token %}
                     {{ form|crispy }}
-                    <button type="submit" class="btn btn-primary">Login</button>
-                    <a href="{% url 'accounts:signup' %}" class="btn btn-link">Don't have an account?</a>
+                    <button type="submit" class="btn btn-primary auth-submit">Log in</button>
                 </form>
+
+                <p class="auth-alt">
+                    Don't have an account?
+                    <a href="{% url 'accounts:signup' %}">Create one</a>
+                </p>
             </div>
         </div>
     </div>

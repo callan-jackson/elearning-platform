@@ -2,11 +2,11 @@
   <img src="docs/logo.png" alt="Lernova" width="380">
 </p>
 
-# eLearning Platform
+# Lernova
 
 [![CI](https://github.com/callan-jackson/elearning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/callan-jackson/elearning-platform/actions/workflows/ci.yml)
 
-A full-stack Django learning-management system with role-based access, real-time chat, background notifications and a REST API. Students enrol on courses, teachers manage content and assignments, and admins oversee the platform — with live per-course discussion over WebSockets.
+Lernova is a full-stack Django learning-management system with role-based access, real-time chat, background notifications and a REST API. Students enrol on courses, teachers manage content and assignments, and admins oversee the platform — with live per-course discussion over WebSockets.
 
 > Containerised with Docker, backed by a REST API with interactive Swagger docs, and covered by an automated test suite that runs on every push via GitHub Actions.
 
@@ -60,13 +60,13 @@ Settings are split under `elearning_platform/settings/`: `base.py` for local/dev
 Brings up Postgres, Redis, the web app and a Celery worker. Migrations run automatically on start.
 
 ```bash
-docker-compose up --build
+docker-compose -f docker-compose.dev.yml up --build
 ```
 
 Then seed some demo data (optional):
 
 ```bash
-docker-compose exec web python manage.py create_demo_data
+docker-compose -f docker-compose.dev.yml exec web python manage.py create_demo_data
 ```
 
 ### Option B — manual

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %}Notifications{% endblock %}
+{% block title %}Notifications - Lernova{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
@@ -11,15 +11,21 @@
                 <h1>Your Notifications</h1>
                 <div class="btn-group" role="group">
                     {% if unread_count > 0 %}
-                        <a href="{% url 'notifications:mark_all_as_read' %}" class="btn btn-outline-primary">
-                            <i class="fas fa-check"></i> Mark All as Read
-                        </a>
+                        <form method="post" action="{% url 'notifications:mark_all_as_read' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fas fa-check"></i> Mark All as Read
+                            </button>
+                        </form>
                     {% endif %}
                     {% if notifications %}
-                        <a href="{% url 'notifications:delete_all' %}" class="btn btn-outline-danger" 
-                           onclick="return confirm('Are you sure you want to delete all notifications? This action cannot be undone.')">
-                            <i class="fas fa-trash"></i> Delete All
-                        </a>
+                        <form method="post" action="{% url 'notifications:delete_all' %}" class="d-inline ms-2"
+                              onsubmit="return confirm('Are you sure you want to delete all notifications? This action cannot be undone.')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="fas fa-trash"></i> Delete All
+                            </button>
+                        </form>
                     {% endif %}
                 </div>
             </div>
@@ -32,9 +38,12 @@
                                 <div class="flex-grow-1">
                                     <h5 class="mb-1">
                                         {% if notification.link %}
-                                            <a href="{% url 'notifications:mark_as_read' notification.pk %}" class="text-decoration-none">
-                                                {{ notification.title }}
-                                            </a>
+                                            <form method="post" action="{% url 'notifications:mark_as_read' notification.pk %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-link p-0 border-0 align-baseline text-decoration-none fw-semibold">
+                                                    {{ notification.title }}
+                                                </button>
+                                            </form>
                                         {% else %}
                                             {{ notification.title }}
                                         {% endif %}
@@ -48,14 +57,20 @@
                                 <div class="ms-3 d-flex flex-column align-items-end">
                                     <div class="btn-group-vertical" role="group">
                                         {% if not notification.is_read %}
-                                            <a href="{% url 'notifications:mark_as_read' notification.pk %}" class="btn btn-sm btn-outline-primary mb-1">
-                                                <i class="fas fa-check"></i> Mark as Read
-                                            </a>
+                                            <form method="post" action="{% url 'notifications:mark_as_read' notification.pk %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-primary mb-1 w-100">
+                                                    <i class="fas fa-check"></i> Mark as Read
+                                                </button>
+                                            </form>
                                         {% endif %}
-                                        <a href="{% url 'notifications:delete' notification.pk %}" class="btn btn-sm btn-outline-danger"
-                                           onclick="return confirm('Are you sure you want to delete this notification?')">
-                                            <i class="fas fa-trash"></i> Delete
-                                        </a>
+                                        <form method="post" action="{% url 'notifications:delete' notification.pk %}"
+                                              onsubmit="return confirm('Are you sure you want to delete this notification?')">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %}Search Users{% endblock %}
+{% block title %}Search Users - Lernova{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
@@ -62,9 +62,12 @@
                                                 <a href="{% url 'accounts:dashboard' pk=user.pk %}" class="btn btn-outline-primary btn-sm">
                                                     <i class="fas fa-user"></i> View Profile
                                                 </a>
-                                                <a href="{% url 'accounts:follow_user' pk=user.pk %}" class="btn btn-outline-info btn-sm">
-                                                    <i class="fas fa-user-plus"></i> Follow
-                                                </a>
+                                                <form method="post" action="{% url 'accounts:follow_user' pk=user.pk %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-outline-info btn-sm">
+                                                        <i class="fas fa-user-plus"></i> Follow
+                                                    </button>
+                                                </form>
                                             </div>
                                         </div>
                                     </div>

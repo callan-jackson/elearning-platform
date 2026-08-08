@@ -9,4 +9,5 @@ Enrollment Date: {{ enrollment.enrolled_at|date:"F j, Y g:i A" }}
 You can view the course details and manage enrolled students in your dashboard.
 
 Best regards,
-eLearning Platform Team
+The Lernova Team
+Lernova — Learn. Grow. Achieve.
