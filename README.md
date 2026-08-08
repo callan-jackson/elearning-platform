@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" alt="Lernova" width="380">
+</p>
+
 # eLearning Platform
 
 [![CI](https://github.com/callan-jackson/elearning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/callan-jackson/elearning-platform/actions/workflows/ci.yml)
