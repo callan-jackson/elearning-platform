@@ -4,8 +4,9 @@ Implements Django REST Framework patterns from lectures
 """
 
 from rest_framework import serializers
-from accounts.models import User, StatusUpdate
-from courses.models import Course, Enrollment, CourseFeedback
+
+from accounts.models import StatusUpdate, User
+from courses.models import Course, CourseFeedback, Enrollment
 
 
 class UserSerializer(serializers.ModelSerializer):

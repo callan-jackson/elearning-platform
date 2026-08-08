@@ -5,7 +5,9 @@ Forms with proper validation and CSRF protection.
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
-from .models import User, StatusUpdate
+
+from .models import StatusUpdate, User
+
 
 class CustomUserCreationForm(UserCreationForm):
     """Registration form with additional fields and validation"""

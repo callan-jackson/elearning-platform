@@ -4,13 +4,15 @@ Based on Django Channels patterns from lectures.
 """
 
 import json
-from channels.generic.websocket import AsyncWebsocketConsumer
-from channels.db import database_sync_to_async
-from django.core.exceptions import ValidationError
 import logging
 
-from .models import ChatRoom, ChatMessage
+from channels.db import database_sync_to_async
+from channels.generic.websocket import AsyncWebsocketConsumer
+from django.core.exceptions import ValidationError
+
 from courses.models import Enrollment
+
+from .models import ChatMessage, ChatRoom
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +94,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         except json.JSONDecodeError:
             logger.error(f"Invalid JSON received from {self.user.username}")
         except Exception as e:
-            logger.error(f"Error handling message from {self.user.username}: {str(e)}")
+            logger.error(f"Error handling message from {self.user.username}: {e!s}")
     
     async def handle_message(self, data):
         """Process and broadcast chat message"""

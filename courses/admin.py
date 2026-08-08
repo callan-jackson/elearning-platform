@@ -3,7 +3,8 @@ Admin configuration for courses app
 """
 
 from django.contrib import admin
-from .models import Course, CourseMaterial, Enrollment, Assignment, CourseFeedback
+
+from .models import Assignment, Course, CourseFeedback, CourseMaterial, Enrollment
 
 
 @admin.register(Course)

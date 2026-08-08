@@ -3,12 +3,14 @@ Models for course management - handles courses, enrollments, and materials.
 Basic stuff like creating courses, students enrolling, uploading files etc.
 """
 
+import uuid
+
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
-from django.core.validators import MinValueValidator, MaxValueValidator
+
 from accounts.models import User
-import uuid
 
 
 class Course(models.Model):

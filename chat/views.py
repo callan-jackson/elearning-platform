@@ -2,16 +2,17 @@
 Views for chat functionality
 """
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib import messages
-from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
-from django.db.models import Q
+
+from courses.models import Course, Enrollment
 
 from .models import ChatRoom
-from courses.models import Course, Enrollment
 
 
 class ChatRoomListView(LoginRequiredMixin, ListView):
@@ -104,7 +105,7 @@ def create_course_room(request, course_slug):
         return redirect('courses:detail', slug=course_slug)
     
     # Create or get existing room
-    room, created = ChatRoom.objects.get_or_create(
+    room, _ = ChatRoom.objects.get_or_create(
         course=course,
         defaults={'name': f"{course.code} - Discussion"}
     )

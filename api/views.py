@@ -13,21 +13,24 @@ I followed REST principles:
 - Proper HTTP status codes (200, 201, 404, etc.)
 """
 
-from rest_framework import viewsets, permissions, status
-from rest_framework.decorators import action
-from rest_framework.response import Response
 from django.db.models import Avg, Q
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework import permissions, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.response import Response
 
-from accounts.models import User, StatusUpdate
-from courses.models import Course, Enrollment, CourseFeedback
-from .serializers import (
-    UserSerializer, StatusUpdateSerializer, 
-    CourseSerializer, EnrollmentSerializer, 
-    CourseFeedbackSerializer
-)
+from accounts.models import StatusUpdate, User
+from courses.models import Course, CourseFeedback, Enrollment
+
 from .permissions import IsOwnerOrReadOnly, IsTeacherOrReadOnly
+from .serializers import (
+    CourseFeedbackSerializer,
+    CourseSerializer,
+    EnrollmentSerializer,
+    StatusUpdateSerializer,
+    UserSerializer,
+)
 
 
 class UserViewSet(viewsets.ReadOnlyModelViewSet):

@@ -3,12 +3,13 @@ Celery tasks for asynchronous notifications
 Implements task queue patterns from lectures
 """
 
+import logging
+
 from celery import shared_task
+from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.conf import settings
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +19,7 @@ def send_enrollment_notification(enrollment_id):
     """Send notification when student enrolls in course"""
     
     from courses.models import Enrollment
+
     from .models import Notification
     
     try:
@@ -52,7 +54,7 @@ def send_enrollment_notification(enrollment_id):
     except Enrollment.DoesNotExist:
         logger.error(f"Enrollment {enrollment_id} not found")
     except Exception as e:
-        logger.error(f"Error sending enrollment notification: {str(e)}")
+        logger.error(f"Error sending enrollment notification: {e!s}")
 
 
 @shared_task
@@ -60,6 +62,7 @@ def send_material_notification(material_id):
     """Send notification when new material is uploaded"""
     
     from courses.models import CourseMaterial
+
     from .models import Notification
     
     try:
@@ -109,7 +112,7 @@ def send_material_notification(material_id):
     except CourseMaterial.DoesNotExist:
         logger.error(f"Material {material_id} not found")
     except Exception as e:
-        logger.error(f"Error sending material notification: {str(e)}")
+        logger.error(f"Error sending material notification: {e!s}")
 
 
 @shared_task
@@ -117,7 +120,9 @@ def cleanup_old_notifications():
     """Periodic task to clean up old read notifications"""
     
     from datetime import timedelta
+
     from django.utils import timezone
+
     from .models import Notification
     
     # Delete read notifications older than 30 days

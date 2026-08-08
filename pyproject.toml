@@ -2,6 +2,12 @@
 line-length = 100
 exclude = ["**/migrations/*", ".venv", "staticfiles", "media"]
 
+[tool.ruff.lint]
+ignore = [
+    "RUF012",  # Django idiom: class-level Meta lists/dicts are effectively constant
+    "BLE001",  # broad excepts here are deliberate logged guards (Celery tasks, health check)
+]
+
 [tool.ruff.lint.per-file-ignores]
 # Django settings use `from .base import *` by design
 "*/settings/*.py" = ["F403", "F405", "E402"]

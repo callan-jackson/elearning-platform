@@ -2,12 +2,14 @@
 Unit tests for courses app
 """
 
-from django.test import TestCase, Client
-from django.urls import reverse
-from django.contrib.auth import get_user_model
-from django.utils import timezone
 from datetime import timedelta
-from .models import Course, Enrollment, CourseFeedback
+
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import Course, CourseFeedback, Enrollment
 
 User = get_user_model()
 

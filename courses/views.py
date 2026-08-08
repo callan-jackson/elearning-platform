@@ -11,23 +11,23 @@ I used a mix of function-based and class-based views because different
 functionality worked better with different approaches.
 """
 
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.db.models import Avg, Count, Q
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Avg, Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
-from django.views.generic import (
-    ListView, DetailView, CreateView, UpdateView, DeleteView
-)
-import logging
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .models import Course, Enrollment, CourseMaterial, CourseFeedback, Assignment
-from .forms import CourseForm, CourseMaterialForm, CourseFeedbackForm, AssignmentForm
 from accounts.models import User
+
+from .forms import AssignmentForm, CourseFeedbackForm, CourseForm, CourseMaterialForm
+from .models import Assignment, Course, CourseFeedback, CourseMaterial, Enrollment
 
 logger = logging.getLogger(__name__)
 
@@ -235,7 +235,7 @@ def enroll_course(request, slug):
     
     # Add student to course chat room
     from chat.models import ChatRoom
-    chat_room, room_created = ChatRoom.objects.get_or_create(
+    chat_room, _ = ChatRoom.objects.get_or_create(
         course=course,
         defaults={
             'name': f"{course.code} - Discussion",

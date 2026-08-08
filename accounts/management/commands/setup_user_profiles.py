@@ -3,6 +3,7 @@ Management command to setup user profiles with names and avatars
 """
 
 from django.core.management.base import BaseCommand
+
 from accounts.models import User
 
 

@@ -6,6 +6,7 @@ It's basically the same as the regular wsgi.py file but configured for productio
 """
 
 import os
+
 from django.core.wsgi import get_wsgi_application
 
 # Use production settings when deployed to AWS

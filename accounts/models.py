@@ -15,11 +15,13 @@ I used UUID primary keys because they're more secure than auto-incrementing inte
 and work better in distributed systems (something I learned about in databases).
 """
 
+import uuid
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-import uuid
+
 
 class User(AbstractUser):
     """

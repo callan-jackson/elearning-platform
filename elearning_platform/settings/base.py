@@ -6,6 +6,7 @@ secure cookies, and proper authentication.
 
 import sys
 from pathlib import Path
+
 from decouple import config
 from django.core.exceptions import ImproperlyConfigured
 

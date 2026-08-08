@@ -29,24 +29,20 @@ Views:
     - FollowToggleView: Social following functionality
 """
 
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
-from django.shortcuts import redirect, get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from django.views.generic import (
-    CreateView, DetailView, UpdateView, ListView, DeleteView
-)
-import logging
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import (
-    CustomUserCreationForm, UserProfileForm, 
-    StatusUpdateForm, UserSearchForm
-)
-from .models import User, StatusUpdate, UserConnection
+from .forms import CustomUserCreationForm, StatusUpdateForm, UserProfileForm, UserSearchForm
+from .models import StatusUpdate, User, UserConnection
 
 logger = logging.getLogger(__name__)
 

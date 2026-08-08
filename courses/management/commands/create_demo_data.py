@@ -2,14 +2,16 @@
 Management command to create demo data for testing
 """
 
-from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
-from django.contrib.auth import get_user_model
-from django.utils import timezone
-from datetime import timedelta
-from courses.models import Course, Enrollment, CourseFeedback
-from accounts.models import StatusUpdate
 import random
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
+from django.utils import timezone
+
+from accounts.models import StatusUpdate
+from courses.models import Course, CourseFeedback, Enrollment
 
 User = get_user_model()
 
@@ -132,7 +134,7 @@ class Command(BaseCommand):
         
         # Create some feedback
         for enrollment in Enrollment.objects.filter(is_active=True)[:10]:
-            feedback, created = CourseFeedback.objects.get_or_create(
+            _feedback, _ = CourseFeedback.objects.get_or_create(
                 course=enrollment.course,
                 student=enrollment.student,
                 defaults={

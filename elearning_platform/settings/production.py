@@ -3,8 +3,9 @@ Production settings for AWS deployment.
 Different database, security settings, and file storage for production.
 """
 
-from .base import *
 import os
+
+from .base import *
 
 DEBUG = False  # Never debug in production!
 

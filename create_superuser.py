@@ -4,6 +4,7 @@ This runs automatically when the app is deployed to create an admin account.
 """
 
 import os
+
 import django
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'elearning_platform.settings.production')

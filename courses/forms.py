@@ -6,7 +6,8 @@ import os
 
 from django import forms
 from django.core.exceptions import ValidationError
-from .models import Course, CourseMaterial, CourseFeedback, Assignment
+
+from .models import Assignment, Course, CourseFeedback, CourseMaterial
 
 # Extensions teachers are allowed to share as course material
 ALLOWED_MATERIAL_EXTENSIONS = {
