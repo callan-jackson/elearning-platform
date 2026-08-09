@@ -187,10 +187,9 @@ class CourseDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         course = self.get_object()
         return self.request.user.is_teacher and course.teacher == self.request.user
     
-    def delete(self, request, *args, **kwargs):
-        course = self.get_object()
-        messages.success(request, f'Course "{course.title}" has been deleted successfully!')
-        return super().delete(request, *args, **kwargs)
+    def form_valid(self, form):
+        messages.success(self.request, f'Course "{self.object.title}" has been deleted successfully!')
+        return super().form_valid(form)
 
 
 @require_POST

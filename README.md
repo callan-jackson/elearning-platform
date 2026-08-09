@@ -32,7 +32,7 @@ Lernova is a full-stack Django learning-management system with role-based access
 
 | Area | Technologies |
 |------|--------------|
-| Backend | Python 3.9+, Django 3.2, Django REST Framework |
+| Backend | Python 3.12, Django 4.2 LTS, Django REST Framework |
 | Real-time / async | Django Channels, Redis, Celery, Daphne |
 | Database | PostgreSQL (SQLite works for a quick local run) |
 | Frontend | Django templates, Bootstrap 4 (crispy-forms) |
@@ -71,11 +71,11 @@ docker-compose -f docker-compose.dev.yml exec web python manage.py create_demo_d
 
 ### Option B — manual
 
-Requires Python 3.9+, and (for chat/Celery) Redis. PostgreSQL is used by default; for a quick look you can point the database at SQLite instead.
+Requires Python 3.10+, and (for chat/Celery) Redis. PostgreSQL is used by default; for a quick look you can point the database at SQLite instead.
 
 ```bash
 python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env          # then edit values (set DEBUG=True for dev)
 
 python manage.py migrate

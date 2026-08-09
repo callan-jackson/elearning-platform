@@ -73,8 +73,14 @@ AWS_S3_OBJECT_PARAMETERS = {
 
 # Store files on S3 instead of local server
 if AWS_STORAGE_BUCKET_NAME:
-    DEFAULT_FILE_STORAGE = 'elearning_platform.storage_backends.MediaStorage'
-    STATICFILES_STORAGE = 'elearning_platform.storage_backends.StaticStorage'
+    STORAGES = {
+        'default': {
+            'BACKEND': 'elearning_platform.storage_backends.MediaStorage',
+        },
+        'staticfiles': {
+            'BACKEND': 'elearning_platform.storage_backends.StaticStorage',
+        },
+    }
     STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/static/'
     MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/media/'
 
