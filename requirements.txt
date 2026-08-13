@@ -29,3 +29,6 @@ django-storages==1.14.4
 boto3==1.35.0
 django-redis==5.4.0
 django-axes==6.5.2
+
+# Explicit: python:3.12 images no longer bundle setuptools; drf-yasg imports pkg_resources
+setuptools==75.3.0
