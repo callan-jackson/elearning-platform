@@ -6,27 +6,27 @@
 
 [![CI](https://github.com/callan-jackson/elearning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/callan-jackson/elearning-platform/actions/workflows/ci.yml)
 
-Lernova is a full-stack Django learning-management system with role-based access, real-time chat, background notifications and a REST API. Students enrol on courses, teachers manage content and assignments, and admins oversee the platform — with live per-course discussion over WebSockets.
+Lernova is a full-stack Django learning-management system with role-based access, real-time chat, background notifications and a REST API. Students enrol on courses, teachers manage content and assignments, and admins oversee the platform, with live per-course discussion over WebSockets.
 
 > Containerised with Docker, backed by a REST API with interactive Swagger docs, and covered by an automated test suite that runs on every push via GitHub Actions.
 
 ## Highlights
 
 - **Custom role-based user model** (student / teacher / admin) with per-role dashboards and permissions.
-- **REST API** built with Django REST Framework — viewsets, custom RBAC permission classes, filtering/search/ordering, and auto-generated Swagger/ReDoc docs.
+- **REST API** built with Django REST Framework: viewsets, custom RBAC permission classes, filtering/search/ordering, and auto-generated Swagger/ReDoc docs.
 - **Real-time chat** over WebSockets using Django Channels + Redis, with authenticated, per-room access control.
 - **Asynchronous work** offloaded to Celery workers (notification delivery) with Redis as the broker.
-- **Split settings** (`base` / `production`) reading all secrets from the environment — nothing sensitive is committed.
-- **CI on every push** — GitHub Actions runs the test suite against Postgres + Redis and lints with ruff.
+- **Split settings** (`base` / `production`) reading all secrets from the environment, so nothing sensitive is committed.
+- **CI on every push.** GitHub Actions runs the test suite against Postgres + Redis and lints with ruff.
 
 ## Features
 
-- **Role-based accounts** — student / teacher / admin, each with tailored dashboards and permissions (custom user model with UUID primary keys).
-- **Course management** — create courses, upload validated materials, set assignments, and enrol students up to a capacity limit.
-- **Real-time chat** — per-course discussion rooms over WebSockets (Django Channels + Redis), with authenticated access control and typing indicators.
-- **Background notifications** — asynchronous notification delivery via Celery.
-- **REST API** — Django REST Framework endpoints with custom permission classes and interactive Swagger docs (`drf-yasg`).
-- **Course feedback** — 1–5 star ratings and comments, with one review per student per course enforced at the database level.
+- **Role-based accounts**: student / teacher / admin, each with tailored dashboards and permissions (custom user model with UUID primary keys).
+- **Course management**: create courses, upload validated materials, set assignments, and enrol students up to a capacity limit.
+- **Real-time chat**: per-course discussion rooms over WebSockets (Django Channels + Redis), with authenticated access control and typing indicators.
+- **Background notifications** delivered asynchronously via Celery.
+- **REST API**: Django REST Framework endpoints with custom permission classes and interactive Swagger docs (`drf-yasg`).
+- **Course feedback**: 1–5 star ratings and comments, with one review per student per course enforced at the database level.
 
 ## Tech stack
 
@@ -51,11 +51,11 @@ Five Django apps keep concerns separated:
 | `notifications` | Celery tasks for asynchronous notifications |
 | `api` | DRF serializers, viewsets and permission classes |
 
-Settings are split under `elearning_platform/settings/`: `base.py` for local/dev (the default) and `production.py` for deployment (Postgres/RDS, S3 static+media, hardened security headers). All secrets come from environment variables — see `.env.example`.
+Settings are split under `elearning_platform/settings/`: `base.py` for local/dev (the default) and `production.py` for deployment (Postgres/RDS, S3 static+media, hardened security headers). All secrets come from environment variables (see `.env.example`).
 
 ## Running locally
 
-### Option A — Docker (recommended)
+### Option A: Docker (recommended)
 
 Brings up Postgres, Redis, the web app and a Celery worker. Migrations run automatically on start.
 
@@ -69,7 +69,7 @@ Then seed some demo data (optional):
 docker-compose -f docker-compose.dev.yml exec web python manage.py create_demo_data
 ```
 
-### Option B — manual
+### Option B: manual
 
 Requires Python 3.10+, and (for chat/Celery) Redis. PostgreSQL is used by default; for a quick look you can point the database at SQLite instead.
 
@@ -85,18 +85,18 @@ python manage.py runserver
 
 Then open:
 
-- App — http://localhost:8000/
-- Admin — http://localhost:8000/admin/
-- API docs (Swagger) — http://localhost:8000/swagger/
-- API docs (ReDoc) — http://localhost:8000/redoc/
+- App: http://localhost:8000/
+- Admin: http://localhost:8000/admin/
+- API docs (Swagger): http://localhost:8000/swagger/
+- API docs (ReDoc): http://localhost:8000/redoc/
 
 ### Demo accounts (seeded by `create_demo_data`)
 
-These exist only in the local demo database — not real credentials.
+These exist only in the local demo database, and are not real credentials.
 
-- Admin — `admin` / `admin123`
-- Teachers — `teacher1`–`teacher3` / `password123`
-- Students — `student1`–`student6` / `password123`
+- Admin: `admin` / `admin123`
+- Teachers: `teacher1`–`teacher3` / `password123`
+- Students: `student1`–`student6` / `password123`
 
 ## API overview
 
@@ -124,7 +124,7 @@ coverage report
 
 ## Configuration
 
-All secrets and environment-specific values are read from environment variables (see `.env.example`) — nothing sensitive is committed. `manage.py` defaults to the `base` settings; production deploys set `DJANGO_SETTINGS_MODULE=elearning_platform.settings.production`.
+All secrets and environment-specific values are read from environment variables (see `.env.example`), so nothing sensitive is committed. `manage.py` defaults to the `base` settings; production deploys set `DJANGO_SETTINGS_MODULE=elearning_platform.settings.production`.
 
 ## License
 
